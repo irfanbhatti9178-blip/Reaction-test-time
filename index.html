@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaction Time Test</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#fff;color:#111}
+
+/* GAME BOX */
+#game-box{
+  width:100%;min-height:45vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;user-select:none;padding:60px 20px;
+  background:#e53935;transition:background 0.08s;
+}
+#game-box.go     {background:#2e7d32}
+#game-box.result {background:#1565c0}
+#game-box.toosoon{background:#b71c1c}
+
+.dots{display:flex;gap:8px;margin-bottom:20px}
+.dots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,0.55)}
+
+#glabel{font-size:clamp(2rem,7vw,3.2rem);font-weight:700;color:#fff;text-align:center}
+#gsub{color:rgba(255,255,255,0.7);font-size:0.9rem;margin-top:10px;text-align:center}
+
+/* RESULT CARD */
+#result-card{
+  display:none;text-align:center;
+  padding:30px 20px 26px;
+  border-bottom:1px solid #eee;
+  background:#fff;
+}
+#result-card.show{display:block}
+#rc-ms{font-size:clamp(3rem,12vw,5.5rem);font-weight:800;color:#1565c0;line-height:1}
+#rc-unit{font-size:0.82rem;color:#888;margin-top:2px}
+#rc-rating{font-size:1.05rem;font-weight:700;color:#222;margin:12px 0 22px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-again{background:#1565c0;color:#fff;border:none;padding:12px 30px;border-radius:6px;font-size:0.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-again:hover{background:#0d47a1}
+.btn-share{background:#fff;color:#1565c0;border:2px solid #1565c0;padding:12px 30px;border-radius:6px;font-size:0.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer}
+.btn-share:hover{background:#1565c0;color:#fff}
+#copy-msg{font-size:0.8rem;color:#2e7d32;margin-top:10px;display:none}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #eee}
+.st{text-align:center;padding:16px 10px;border-right:1px solid #eee}
+.st:last-child{border-right:none}
+.st-val{font-size:1.5rem;font-weight:800;color:#1565c0}
+.st-lbl{font-size:0.7rem;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+
+/* ABOUT */
+.about-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #eee}
+.about-l,.about-r{padding:22px 20px}
+.about-l{border-right:1px solid #eee}
+.about-l h4,.about-r h4{font-size:0.95rem;font-weight:700;color:#111;margin-bottom:12px}
+.about-r p{font-size:0.85rem;color:#555;line-height:1.7;margin-bottom:9px}
+.bell{height:70px;display:flex;align-items:flex-end;gap:3px}
+.bell div{flex:1;background:#1565c0;border-radius:2px 2px 0 0;opacity:.65}
+.xlabels{display:flex;justify-content:space-between;margin-top:5px;font-size:0.6rem;color:#aaa}
+@media(max-width:540px){
+  .about-row{grid-template-columns:1fr}
+  .about-l{border-right:none;border-bottom:1px solid #eee}
+}
+
+/* CONTENT WRAP */
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+
+/* FAQ */
+.faq-wrap{padding:44px 0 10px}
+.sec-title{font-size:1.3rem;font-weight:800;color:#111;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid #1565c0;display:inline-block}
+.faq-item{border:1px solid #e8e8e8;border-radius:7px;margin-bottom:8px;overflow:hidden}
+.faq-q{width:100%;text-align:left;background:#fafafa;color:#111;border:none;padding:15px 18px;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q:hover{background:#f0f4ff}
+.faq-icon{color:#1565c0;font-size:1.1rem;transition:transform .25s}
+.faq-q.open .faq-icon{transform:rotate(45deg)}
+.faq-a{display:none;padding:4px 18px 15px;background:#fff;font-size:0.87rem;color:#555;line-height:1.7;border-top:1px solid #f0f0f0}
+.faq-a.open{display:block}
+
+/* ARTICLE */
+.art-wrap{padding:30px 0 50px}
+.art-body h3{font-size:1.05rem;font-weight:700;color:#111;margin:26px 0 8px}
+.art-body p{font-size:0.9rem;color:#444;margin-bottom:13px;line-height:1.75}
+.art-body ul{padding-left:20px;margin-bottom:14px}
+.art-body ul li{font-size:0.9rem;color:#444;margin-bottom:6px;line-height:1.65}
+.info-box{background:#e8f0fe;border-left:3px solid #1565c0;padding:13px 17px;border-radius:0 6px 6px 0;margin:16px 0;font-size:0.87rem;color:#333}
+
+/* FOOTER */
+footer{text-align:right;padding:14px 20px;font-size:0.75rem;color:#aaa;border-top:1px solid #eee}
+footer a{color:#1565c0;text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- GAME -->
+<div id="game-box" onclick="handleClick()">
+  <div class="dots"><span></span><span></span><span></span></div>
+  <div id="glabel">Wait for green</div>
+  <div id="gsub">Tap to start</div>
+</div>
+
+<!-- RESULT -->
+<div id="result-card">
+  <div id="rc-ms"></div>
+  <div id="rc-unit">milliseconds</div>
+  <div id="rc-rating"></div>
+  <div class="btns">
+    <button class="btn-again" onclick="tryAgain()">↺ Try Again</button>
+    <button class="btn-share" onclick="shareResult()">🔗 Share Result</button>
+  </div>
+  <div id="copy-msg">✓ Copied to clipboard!</div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="st"><div class="st-val" id="s-last">—</div><div class="st-lbl">Last Result</div></div>
+  <div class="st"><div class="st-val" id="s-best">—</div><div class="st-lbl">Best Score</div></div>
+</div>
+
+<!-- ABOUT ROW -->
+<div class="about-row">
+  <div class="about-l">
+    <h4>Statistics</h4>
+    <div class="bell">
+      <div style="height:8%"></div><div style="height:14%"></div>
+      <div style="height:28%"></div><div style="height:52%"></div>
+      <div style="height:80%"></div><div style="height:100%"></div>
+      <div style="height:88%"></div><div style="height:60%"></div>
+      <div style="height:35%"></div><div style="height:16%"></div>
+      <div style="height:7%"></div><div style="height:3%"></div>
+    </div>
+    <div class="xlabels"><span>0ms</span><span>150</span><span>250</span><span>400ms+</span></div>
+  </div>
+  <div class="about-r">
+    <h4>About the test</h4>
+    <p>A quick and accurate way to measure how fast your brain and body respond to a visual signal.</p>
+    <p>Based on millions of tests worldwide, the median human reaction time sits at around <strong>273 milliseconds</strong> — where do you stand?</p>
+    <p>Keep in mind that your device screen and browser add a small amount of latency on top of your true biological speed. A faster device and higher refresh rate display will give you more precise readings.</p>
+    <p>For a reliable score, complete <strong>at least 5 attempts</strong> and then share your best result.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- FAQ -->
+<div class="faq-wrap">
+  <div class="sec-title">Frequently Asked Questions</div>
+
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">What is a Reaction Time Test?<span class="faq-icon">+</span></button>
+    <div class="faq-a">A Reaction Time Test measures how quickly you respond to a visual stimulus. Here, you click as soon as the screen turns green. It records the gap in milliseconds between the colour change and your click — your brain and body's processing speed.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">What is a good reaction time?<span class="faq-icon">+</span></button>
+    <div class="faq-a"><strong>Under 200ms</strong> — Elite (top gamers &amp; athletes)<br><strong>200–250ms</strong> — Excellent (above average)<br><strong>250–300ms</strong> — Average (most healthy adults)<br><strong>300–400ms</strong> — Below average<br><strong>Over 400ms</strong> — Check sleep and hydration</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">How do I use this test?<span class="faq-icon">+</span></button>
+    <div class="faq-a">1. Tap the red box to start.<br>2. Wait — the screen turns green after a random delay.<br>3. Tap immediately when it turns green.<br>4. Your result appears instantly below the box.<br>5. Repeat multiple times for an accurate average.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">Why did I get "Too Soon"?<span class="faq-icon">+</span></button>
+    <div class="faq-a">You clicked before the screen turned green — you were anticipating, not reacting. The random delay prevents guessing. Too Soon results are not counted. Wait patiently for green.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">Does my device affect results?<span class="faq-icon">+</span></button>
+    <div class="faq-a">Yes. Screen refresh rate, browser latency, and touch delay all add a few milliseconds. A 144Hz+ monitor is more accurate than 60Hz. Some TVs add up to 150ms of input lag alone.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">Can I improve my reaction time?<span class="faq-icon">+</span></button>
+    <div class="faq-a">Yes. Daily practice, fast-paced games, 7–9 hours of sleep, hydration, and regular exercise all help. Most people improve 20–50ms within a few weeks of consistent training.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">What slows reaction time?<span class="faq-icon">+</span></button>
+    <div class="faq-a">Sleep deprivation, alcohol, dehydration, aging, anxiety, and certain medications all slow reflexes. Even mild dehydration (1–2% body weight) measurably reduces processing speed.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">Is this useful for gamers and athletes?<span class="faq-icon">+</span></button>
+    <div class="faq-a">Yes. Pro gamers and athletes in cricket, tennis, and combat sports use reflex tests daily. In competitive gaming, even 20ms faster can decide a gunfight. Many pros test before every ranked session as a warm-up.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">What is the average reaction time?<span class="faq-icon">+</span></button>
+    <div class="faq-a">Average visual reaction time is 200–250ms. The global median is around 273ms. Auditory reaction is slightly faster (~150–180ms) because sound reaches the brain faster. Reflexes peak in the late teens to early 20s.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="tf(this)">How many attempts for accuracy?<span class="faq-icon">+</span></button>
+    <div class="faq-a">At least 10 attempts give a reliable average. First 1–2 results are usually slower as you warm up. Use the Share button to copy your best score and share with friends.</div>
+  </div>
+</div>
+
+<!-- ARTICLE -->
+<div class="art-wrap">
+  <div class="sec-title">Complete Guide to Reaction Time</div>
+  <div class="art-body">
+
+    <h3>What Is Reaction Time and Why Does It Matter?</h3>
+    <p>Reaction time is the total time between a sensory stimulus appearing and your physical response beginning. In everyday life it determines how fast you brake a car, catch a falling object, or respond in any split-second situation — from cricket to competitive gaming.</p>
+    <p>Scientifically, it measures your entire nervous system chain: eyes detect change → brain processes signal → motor nerves fire → muscles move. This entire sequence happens in fractions of a second, yet small improvements carry real-world impact.</p>
+
+    <h3>How This Test Works</h3>
+    <p>When you tap to start, a random delay of 1.5 to 5 seconds begins. This randomness prevents anticipation. When the box turns green, the clock starts. The moment you tap, it stops. That difference in milliseconds is your score.</p>
+    <div class="info-box">💡 This measures <strong>simple reaction time</strong> — one stimulus, one response. It is always faster than choice reaction time where you must decide between options first.</div>
+
+    <h3>The Science in Milliseconds</h3>
+    <ul>
+      <li><strong>0ms:</strong> Screen turns green. Photons hit your retina.</li>
+      <li><strong>20–40ms:</strong> Signal travels from retina to visual cortex.</li>
+      <li><strong>40–100ms:</strong> Visual cortex processes the change, signals motor cortex.</li>
+      <li><strong>100–200ms:</strong> Motor cortex fires, signals travel to your hand.</li>
+      <li><strong>150–300ms:</strong> Finger moves. Tap registered.</li>
+    </ul>
+    <p>Your brain begins responding before you are even consciously aware of seeing the green screen — a remarkable example of biological speed.</p>
+
+    <h3>Reaction Time and Age</h3>
+    <p>Reflexes peak in the late teens to early 20s, then decline about 1–2ms per year. By age 40 most people are 20–30ms slower than their peak. However, active healthy older adults consistently outperform sedentary young adults — lifestyle matters far more than age.</p>
+
+    <h3>For Gamers and Athletes</h3>
+    <p>Professional players in CS2, Valorant, and Apex Legends typically achieve 150–200ms — well below the population average. Many use reaction testing as a daily warm-up the same way an athlete stretches before competition.</p>
+    <div class="info-box">🎮 The fastest professional gaming reaction times recorded — with optimised high-refresh hardware — consistently sit around 130–160ms, representing the absolute top of human performance.</div>
+
+    <h3>How to Improve</h3>
+    <ul>
+      <li><strong>Daily practice:</strong> Even 5–10 minutes of testing produces measurable gains within weeks.</li>
+      <li><strong>Sleep:</strong> The single biggest factor. One bad night can slow you by 50ms or more.</li>
+      <li><strong>Hydration:</strong> Your brain is 75% water. Mild dehydration slows processing speed noticeably.</li>
+      <li><strong>Exercise:</strong> Cardio improves blood flow to the brain, directly supporting faster neural processing.</li>
+      <li><strong>Avoid alcohol:</strong> Even small amounts measurably depress the central nervous system and slow reflexes.</li>
+    </ul>
+
+    <h3>Tips for Accurate Results</h3>
+    <ul>
+      <li>Test in a calm, well-lit space without distractions.</li>
+      <li>Rest your finger lightly on the screen between attempts.</li>
+      <li>Take at least 10 attempts and rely on the average, not a single score.</li>
+      <li>Test at the same time daily when tracking trends over time.</li>
+    </ul>
+
+    <h3>Reaction Time and Road Safety</h3>
+    <p>At 60 km/h, a 100ms slower reaction adds 1.7 metres before you even touch the brake. At highway speed that gap is even more critical — one key reason sleep deprivation and alcohol increase accident risk so dramatically.</p>
+
+    <h3>Final Thoughts</h3>
+    <p>Your reaction time is a genuine window into your nervous system's health, connecting sleep, nutrition, training, and safety in a single measurable number. Test regularly, track your progress, and share your results. The green box is waiting.</p>
+
+  </div>
+</div>
+
+</div><!-- end .wrap -->
+
+<footer>
+  Copyright 2007–2026 Reaction Time Test &nbsp;|&nbsp;
+  <a href="#">Privacy Policy</a>
+</footer>
+
+<script>
+let state = 'idle', timer = null, startTime = null, lastMs = null, bestMs = null;
+const box = document.getElementById('game-box');
+const gl  = document.getElementById('glabel');
+const gs  = document.getElementById('gsub');
+
+function rating(ms){
+  if(ms<150) return '🏆 Superhuman!';
+  if(ms<200) return '⚡ Elite — Top 5%';
+  if(ms<250) return '✅ Excellent — Above Average';
+  if(ms<300) return '👍 Average — Normal Range';
+  if(ms<400) return '😐 Below Average';
+  return '🐢 Keep Practising!';
+}
+
+function setBox(m, ms){
+  box.className = m;
+  if(m==='idle'||m==='toosoon'){
+    gl.textContent = m==='toosoon' ? '⚠ Too Soon!' : 'Wait for green';
+    gs.textContent = 'Tap to start';
+  } else if(m==='waiting'){
+    gl.textContent = 'Wait for green…';
+    gs.textContent = 'Do NOT tap yet!';
+  } else if(m==='go'){
+    gl.textContent = 'CLICK!';
+    gs.textContent = '';
+  } else if(m==='result'){
+    gl.textContent = ms + ' ms';
+    gs.textContent = 'Tap to try again';
+  }
+}
+
+function showCard(ms){
+  document.getElementById('rc-ms').textContent = ms;
+  document.getElementById('rc-rating').textContent = rating(ms);
+  document.getElementById('result-card').classList.add('show');
+  document.getElementById('copy-msg').style.display='none';
+  document.getElementById('s-last').textContent = ms+'ms';
+  if(bestMs===null||ms<bestMs){ bestMs=ms; document.getElementById('s-best').textContent=ms+'ms'; }
+}
+
+function hideCard(){ document.getElementById('result-card').classList.remove('show'); }
+
+function handleClick(){
+  if(state==='idle'||state==='toosoon'||state==='result'){
+    hideCard(); startWait();
+  } else if(state==='waiting'){
+    clearTimeout(timer); state='toosoon'; setBox('toosoon');
+  } else if(state==='go'){
+    const ms=Date.now()-startTime; lastMs=ms; state='result'; setBox('result',ms); showCard(ms);
+  }
+}
+
+function startWait(){
+  state='waiting'; setBox('waiting');
+  timer=setTimeout(()=>{ state='go'; startTime=Date.now(); setBox('go'); }, 1500+Math.random()*3500);
+}
+
+function tryAgain(){ hideCard(); state='idle'; setBox('idle'); }
+
+function shareResult(){
+  if(!lastMs) return;
+  const txt=`⚡ My Reaction Time: ${lastMs}ms — ${rating(lastMs)}\nTest yours: ${location.href}`;
+  if(navigator.share){ navigator.share({title:'Reaction Time',text:txt}); }
+  else { navigator.clipboard.writeText(txt).then(()=>{ const m=document.getElementById('copy-msg'); m.style.display='block'; setTimeout(()=>m.style.display='none',2500); }); }
+}
+
+function tf(btn){ btn.classList.toggle('open'); btn.nextElementSibling.classList.toggle('open'); }
+</script>
+</body>
+</html>
